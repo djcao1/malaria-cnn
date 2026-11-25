@@ -1,0 +1,20 @@
+# Dataset (too big for GitHub; everyone downloads it themselves)
+data/cell_images/
+data/*.zip
+
+# Model checkpoints
+*.pt
+*.pth
+checkpoints/
+
+# Python / notebooks
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Secrets
+kaggle.json
+
+.DS_Store
