@@ -41,7 +41,7 @@ TRAIN_DEFAULTS = {
     "patience": 5,
     "seed": 42,
     "limit": None,       # if set, use at most this many images per split (smoke tests)
-    "num_workers": 2,
+    "num_workers": None,  # None = 2 on cuda, 0 on mps/cpu (macOS respawns workers every epoch: slower)
     "device": "auto",
 }
 HISTORY_FIELDS = ["epoch", "train_loss", "train_acc", "val_loss", "val_acc", "seconds"]
@@ -99,7 +99,10 @@ def train(config: dict | None = None, verbose: bool = True) -> list[dict]:
     splits_csv = cfg["splits_csv"]
     if cfg["limit"]:
         splits_csv = limited_splits_csv(splits_csv, cfg["limit"], run_dir / "splits_subset.csv", cfg["seed"])
-    loaders = get_dataloaders(splits_csv, cfg["data_dir"], cfg["batch_size"], cfg["num_workers"])
+    workers = cfg["num_workers"]
+    if workers is None:
+        workers = 2 if device.type == "cuda" else 0
+    loaders = get_dataloaders(splits_csv, cfg["data_dir"], cfg["batch_size"], workers)
 
     model = build_model(cfg).to(device)
     loss_fn = nn.BCEWithLogitsLoss()
@@ -151,7 +154,7 @@ def parse_args(argv=None) -> dict:
     ap.add_argument("--patience", type=int, default=TRAIN_DEFAULTS["patience"])
     ap.add_argument("--seed", type=int, default=TRAIN_DEFAULTS["seed"])
     ap.add_argument("--limit", type=int, default=None, help="max images per split (smoke tests)")
-    ap.add_argument("--num-workers", type=int, default=TRAIN_DEFAULTS["num_workers"])
+    ap.add_argument("--num-workers", type=int, default=None, help="default: 2 on cuda, 0 otherwise")
     ap.add_argument("--device", default="auto", help="auto | cuda | mps | cpu")
     ap.add_argument("--channels", default=",".join(map(str, DEFAULT_CONFIG["channels"])),
                     help="conv block widths, e.g. 32,64,128,128")
