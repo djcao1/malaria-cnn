@@ -49,13 +49,51 @@ for x, y in loaders["train"]:
     ...
 ```
 
+## Training
+
+```bash
+python -m src.train --run-name smoke --limit 512 --epochs 1   # quick check (~1 min)
+python -m src.train --run-name baseline                        # full run, early-stops on val loss
+```
+
+Device is picked automatically (cuda -> mps -> cpu). Useful flags: `--lr`, `--batch-size`, `--epochs`,
+`--patience`, `--dropout`, `--channels 32,64,128,128`, `--no-batchnorm`, `--weight-decay`. See `python -m src.train -h`.
+
+Each run writes to `checkpoints/<run-name>/` (not in git):
+
+| file | contents |
+|------|----------|
+| `best.pt` | checkpoint with the lowest val loss (weights + architecture config, ~1MB) |
+| `history.csv` | per epoch: `epoch, train_loss, train_acc, val_loss, val_acc, seconds` (for training curves) |
+| `config.json` | every setting used for the run |
+
+The test split is never touched during training.
+
+## Using a trained model (evaluation / notebook)
+
+```python
+from src.data import get_dataloaders
+from src.model import load_model, predict
+
+model = load_model("checkpoints/baseline/best.pt")           # rebuilds the architecture from the checkpoint
+probs, labels = predict(model, get_dataloaders()["val"])    # 1-D numpy arrays; probs = sigmoid(logits)
+preds = (probs >= 0.5).astype(int)                          # 1 = infected
+```
+
+## Tests
+
+```bash
+pytest -q    # uses tiny synthetic images, no dataset needed
+```
+
 ## Repo layout
 
 ```
 src/data.py        preprocessing, split, Dataset, DataLoaders  (Derek)
-src/model.py       CNN                                          (Daniel) - TODO
-src/train.py       training loop                                (Daniel) - TODO
+src/model.py       CNN, checkpoint save/load, predict()         (Daniel)
+src/train.py       training loop, early stopping, checkpoints   (Daniel)
 src/evaluate.py    metrics + confusion matrix                   (Haemin) - TODO
+tests/             pytest tests (synthetic data)                (Daniel)
 data/splits.csv    shared train/val/test split
 ```
 
