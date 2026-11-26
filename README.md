@@ -2,7 +2,7 @@
 
 CNN that classifies red blood cell images as **Parasitized (1)** or **Uninfected (0)**.
 
-Team: Haemin Kim (model + training), Daniel Pulikkottil (evaluation + visualization), Derek Cao (preprocessing)
+Team: Derek Cao (preprocessing), Daniel Pulikkottil (model + training + tuning), Haemin Kim (evaluation + visualization + integration)
 
 ## Setup
 
@@ -53,9 +53,9 @@ for x, y in loaders["train"]:
 
 ```
 src/data.py        preprocessing, split, Dataset, DataLoaders  (Derek)
-src/model.py       CNN                                          (Haemin) - TODO
-src/train.py       training loop                                (Haemin) - TODO
-src/evaluate.py    metrics + confusion matrix                   (Daniel) - TODO
+src/model.py       CNN                                          (Daniel) - TODO
+src/train.py       training loop                                (Daniel) - TODO
+src/evaluate.py    metrics + confusion matrix                   (Haemin) - TODO
 data/splits.csv    shared train/val/test split
 ```
 
