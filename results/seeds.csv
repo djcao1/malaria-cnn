@@ -1,0 +1,7 @@
+config,seed,run,best_val_loss,val_acc_at_best,best_epoch,epochs_run
+base,42,sweep_base,0.15295,0.94405,19,24
+base,1,seed_base_s1,0.15003,0.94881,19,24
+base,2,seed_base_s2,0.16219,0.94315,8,13
+dropout_0,42,sweep_dropout_0,0.14774,0.94609,19,24
+dropout_0,1,seed_dropout0_s1,0.15616,0.94564,10,15
+dropout_0,2,seed_dropout0_s2,0.16115,0.94224,8,13

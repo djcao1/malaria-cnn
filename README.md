@@ -69,13 +69,25 @@ Each run writes to `checkpoints/<run-name>/` (not in git):
 
 The test split is never touched during training.
 
+## Hyperparameter sweep
+
+```bash
+python -m src.sweep --list            # experiment names
+python -m src.sweep                   # run all (one change at a time from the baseline)
+python -m src.sweep --only lr_3e-4    # run some
+```
+
+Scores each run on **val only** and appends a row to `results/sweep.csv`
+(`name, changed, best_val_loss, val_acc_at_best, best_epoch, epochs_run, params, seconds`).
+Finished experiments are skipped on re-run, so an interrupted sweep can just be restarted.
+
 ## Using a trained model (evaluation / notebook)
 
 ```python
 from src.data import get_dataloaders
 from src.model import load_model, predict
 
-model = load_model("checkpoints/baseline/best.pt")           # rebuilds the architecture from the checkpoint
+model = load_model("models/final.pt")                       # final model (in git); rebuilds the architecture
 probs, labels = predict(model, get_dataloaders()["val"])    # 1-D numpy arrays; probs = sigmoid(logits)
 preds = (probs >= 0.5).astype(int)                          # 1 = infected
 ```
@@ -92,8 +104,12 @@ pytest -q    # uses tiny synthetic images, no dataset needed
 src/data.py        preprocessing, split, Dataset, DataLoaders  (Derek)
 src/model.py       CNN, checkpoint save/load, predict()         (Daniel)
 src/train.py       training loop, early stopping, checkpoints   (Daniel)
+src/sweep.py       hyperparameter / ablation sweep              (Daniel)
 src/evaluate.py    metrics + confusion matrix                   (Haemin) - TODO
 tests/             pytest tests (synthetic data)                (Daniel)
 data/splits.csv    shared train/val/test split
+results/sweep.csv  sweep results (val metrics per experiment)
+results/seeds.csv  base vs dropout-0 over 3 seeds (seed noise check)
+models/final.pt    final model: baseline config, seed 1 (val acc 94.9%)
 ```
 

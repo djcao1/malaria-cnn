@@ -1,0 +1,24 @@
+{
+  "run_name": "seed_base_s1",
+  "out_dir": "checkpoints",
+  "splits_csv": "data/splits.csv",
+  "data_dir": "data/cell_images",
+  "epochs": 30,
+  "batch_size": 64,
+  "lr": 0.001,
+  "weight_decay": 0.0,
+  "patience": 5,
+  "seed": 1,
+  "limit": null,
+  "num_workers": null,
+  "device": "auto",
+  "channels": [
+    32,
+    64,
+    128,
+    128
+  ],
+  "dropout": 0.3,
+  "batchnorm": true,
+  "hidden": 64
+}
