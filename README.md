@@ -87,7 +87,7 @@ Finished experiments are skipped on re-run, so an interrupted sweep can just be 
 from src.data import get_dataloaders
 from src.model import load_model, predict
 
-model = load_model("checkpoints/baseline/best.pt")           # rebuilds the architecture from the checkpoint
+model = load_model("models/final.pt")                       # final model (in git); rebuilds the architecture
 probs, labels = predict(model, get_dataloaders()["val"])    # 1-D numpy arrays; probs = sigmoid(logits)
 preds = (probs >= 0.5).astype(int)                          # 1 = infected
 ```
@@ -109,5 +109,7 @@ src/evaluate.py    metrics + confusion matrix                   (Haemin) - TODO
 tests/             pytest tests (synthetic data)                (Daniel)
 data/splits.csv    shared train/val/test split
 results/sweep.csv  sweep results (val metrics per experiment)
+results/seeds.csv  base vs dropout-0 over 3 seeds (seed noise check)
+models/final.pt    final model: baseline config, seed 1 (val acc 94.9%)
 ```
 
