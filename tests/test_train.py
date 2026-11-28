@@ -49,3 +49,26 @@ def test_limit_subsets_every_split(tmp_path, synthetic_data):
 def test_cli_parsing():
     cfg = parse_args(["--channels", "16,32", "--no-batchnorm", "--lr", "3e-4"])
     assert cfg["channels"] == [16, 32] and cfg["batchnorm"] is False and cfg["lr"] == 3e-4
+    assert cfg["augment"] is True and parse_args(["--no-augment"])["augment"] is False
+
+
+def test_augment_flag_reaches_dataloaders(tmp_path, synthetic_data):
+    from src.data import EVAL_TRANSFORM, TRAIN_TRANSFORM
+    import src.train as T
+    csv, data_dir = synthetic_data
+    seen = {}
+    real = T.get_dataloaders
+
+    def spy(*args, **kw):
+        loaders = real(*args, **kw)
+        seen[kw["augment"]] = (loaders["train"].dataset.transform, loaders["val"].dataset.transform)
+        return loaders
+
+    T.get_dataloaders = spy
+    try:
+        for aug in (True, False):
+            train(_cfg(tmp_path, csv, data_dir, epochs=1, augment=aug), verbose=False)
+    finally:
+        T.get_dataloaders = real
+    assert seen[True] == (TRAIN_TRANSFORM, EVAL_TRANSFORM)
+    assert seen[False] == (EVAL_TRANSFORM, EVAL_TRANSFORM)
