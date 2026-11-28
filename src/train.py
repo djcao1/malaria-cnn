@@ -40,6 +40,7 @@ TRAIN_DEFAULTS = {
     "weight_decay": 0.0,
     "patience": 5,
     "seed": 42,
+    "augment": True,     # random flips/rotations on train only (src.data.TRAIN_TRANSFORM)
     "limit": None,       # if set, use at most this many images per split (smoke tests)
     "num_workers": None,  # None = 2 on cuda, 0 on mps/cpu (macOS respawns workers every epoch: slower)
     "device": "auto",
@@ -102,14 +103,16 @@ def train(config: dict | None = None, verbose: bool = True) -> list[dict]:
     workers = cfg["num_workers"]
     if workers is None:
         workers = 2 if device.type == "cuda" else 0
-    loaders = get_dataloaders(splits_csv, cfg["data_dir"], cfg["batch_size"], workers)
+    loaders = get_dataloaders(splits_csv, cfg["data_dir"], cfg["batch_size"], workers,
+                              augment=cfg["augment"])
 
     model = build_model(cfg).to(device)
     loss_fn = nn.BCEWithLogitsLoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=cfg["lr"], weight_decay=cfg["weight_decay"])
     if verbose:
         print(f"[{cfg['run_name']}] device={device} params={count_params(model):,} "
-              f"train={len(loaders['train'].dataset)} val={len(loaders['val'].dataset)}")
+              f"train={len(loaders['train'].dataset)} val={len(loaders['val'].dataset)} "
+              f"augment={cfg['augment']}")
 
     history, best_loss, since_best = [], float("inf"), 0
     with open(run_dir / "history.csv", "w", newline="") as f:
@@ -161,10 +164,12 @@ def parse_args(argv=None) -> dict:
     ap.add_argument("--dropout", type=float, default=DEFAULT_CONFIG["dropout"])
     ap.add_argument("--hidden", type=int, default=DEFAULT_CONFIG["hidden"])
     ap.add_argument("--no-batchnorm", action="store_true")
+    ap.add_argument("--no-augment", action="store_true", help="turn off train-set augmentation")
     a = ap.parse_args(argv)
-    cfg = {k: v for k, v in vars(a).items() if k not in ("channels", "no_batchnorm")}
+    cfg = {k: v for k, v in vars(a).items() if k not in ("channels", "no_batchnorm", "no_augment")}
     cfg["channels"] = [int(c) for c in a.channels.split(",")]
     cfg["batchnorm"] = not a.no_batchnorm
+    cfg["augment"] = not a.no_augment
     return cfg
 
 

@@ -19,11 +19,12 @@ from pathlib import Path
 from src.model import build_model, count_params
 from src.train import train
 
+# augment=False: the first 10 sweep runs were done before augmentation existed, so the baseline
+# stays un-augmented and "augment" is one more single change on top of it.
 BASELINE = {"lr": 1e-3, "dropout": 0.3, "channels": [32, 64, 128, 128], "batchnorm": True,
-            "batch_size": 64, "weight_decay": 0.0}
+            "batch_size": 64, "weight_decay": 0.0, "augment": False}
 
 # name -> settings that differ from BASELINE.
-# TODO: add augmentation on/off once src/data.py supports switching it.
 EXPERIMENTS = {
     "base":          {},
     "lr_3e-4":       {"lr": 3e-4},
@@ -35,6 +36,7 @@ EXPERIMENTS = {
     "no_bn":         {"batchnorm": False},
     "wd_1e-4":       {"weight_decay": 1e-4},
     "batch_128":     {"batch_size": 128},
+    "augment":       {"augment": True},
 }
 
 FIELDS = ["name", "changed", "best_val_loss", "val_acc_at_best", "best_epoch", "epochs_run",
