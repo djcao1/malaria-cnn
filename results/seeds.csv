@@ -5,3 +5,6 @@ base,2,seed_base_s2,0.16219,0.94315,8,13
 dropout_0,42,sweep_dropout_0,0.14774,0.94609,19,24
 dropout_0,1,seed_dropout0_s1,0.15616,0.94564,10,15
 dropout_0,2,seed_dropout0_s2,0.16115,0.94224,8,13
+augment,42,sweep_augment,0.17757,0.9402,1,6
+augment,1,seed_aug_s1,0.17333,0.94247,8,13
+augment,2,seed_aug_s2,0.17339,0.94337,6,11

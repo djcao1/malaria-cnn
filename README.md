@@ -111,7 +111,8 @@ src/evaluate.py    metrics + confusion matrix                   (Haemin) - TODO
 tests/             pytest tests (synthetic data)                (Daniel)
 data/splits.csv    shared train/val/test split
 results/sweep.csv  sweep results (val metrics per experiment)
-results/seeds.csv  base vs dropout-0 over 3 seeds (seed noise check)
+results/seeds.csv  base / dropout-0 / augment over 3 seeds (seed noise check)
 models/final.pt    final model: baseline config, seed 1 (val acc 94.9%)
+results/final_history.csv  per-epoch train/val loss + acc of the final model (training curves)
 ```
 
