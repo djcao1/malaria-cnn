@@ -57,7 +57,8 @@ python -m src.train --run-name baseline                        # full run, early
 ```
 
 Device is picked automatically (cuda -> mps -> cpu). Useful flags: `--lr`, `--batch-size`, `--epochs`,
-`--patience`, `--dropout`, `--channels 32,64,128,128`, `--no-batchnorm`, `--weight-decay`. See `python -m src.train -h`.
+`--patience`, `--dropout`, `--channels 32,64,128,128`, `--no-batchnorm`, `--weight-decay`,
+`--no-augment` (train-set flips/rotations are on by default). See `python -m src.train -h`.
 
 Each run writes to `checkpoints/<run-name>/` (not in git):
 
@@ -77,7 +78,8 @@ python -m src.sweep                   # run all (one change at a time from the b
 python -m src.sweep --only lr_3e-4    # run some
 ```
 
-Scores each run on **val only** and appends a row to `results/sweep.csv`
+The sweep baseline has augmentation **off** (the first 10 runs predate it); `augment` is one more
+single change on top. Scores each run on **val only** and appends a row to `results/sweep.csv`
 (`name, changed, best_val_loss, val_acc_at_best, best_epoch, epochs_run, params, seconds`).
 Finished experiments are skipped on re-run, so an interrupted sweep can just be restarted.
 
@@ -109,7 +111,8 @@ src/evaluate.py    metrics + confusion matrix                   (Haemin) - TODO
 tests/             pytest tests (synthetic data)                (Daniel)
 data/splits.csv    shared train/val/test split
 results/sweep.csv  sweep results (val metrics per experiment)
-results/seeds.csv  base vs dropout-0 over 3 seeds (seed noise check)
+results/seeds.csv  base / dropout-0 / augment over 3 seeds (seed noise check)
 models/final.pt    final model: baseline config, seed 1 (val acc 94.9%)
+results/final_history.csv  per-epoch train/val loss + acc of the final model (training curves)
 ```
 
