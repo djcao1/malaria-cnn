@@ -5,6 +5,7 @@ Outputs in results/:
   final_test_predictions.csv  one row per test image
   final_test_metrics.csv      test metrics and confusion matrix counts
   confusion_matrix.png        confusion matrix for the final model
+  training_curves.png         loss & accuracy graph for each epoch
 
 Usage:
   python -m src.evaluate             # plot sweep results and use saved predictions
@@ -134,6 +135,34 @@ def plot_parameter_comparisons():
     fig.savefig(RESULTS / "parameter_comparisons.png", dpi=200)
     plt.close(fig)
 
+def plot_training_curves():
+    """Plot training and validation loss and accuracy for each epoch."""
+    history = pd.read_csv(RESULTS / "final_history.csv")
+    epochs = history["epoch"]
+    best_epoch = history.loc[history["val_loss"].idxmin(), "epoch"]
+
+    fig, (loss_ax, acc_ax) = plt.subplots(1, 2, figsize=(10, 4), sharex=True)
+
+    loss_ax.plot(epochs, history["train_loss"], label="Train")
+    loss_ax.plot(epochs, history["val_loss"], label="Validation")
+    loss_ax.set_title("Loss")
+    loss_ax.set_ylabel("Binary cross-entropy")
+
+    acc_ax.plot(epochs, history["train_acc"] * 100, label="Train")
+    acc_ax.plot(epochs, history["val_acc"] * 100, label="Validation")
+    acc_ax.set_title("Accuracy")
+    acc_ax.set_ylabel("Accuracy (%)")
+
+    for ax in (loss_ax, acc_ax):
+        ax.axvline(best_epoch, color="gray", linestyle="--",
+                   label=f"Best checkpoint (epoch {best_epoch})")
+        ax.set_xlabel("Epoch")
+        ax.grid(axis="y", alpha=0.25)
+        ax.legend()
+
+    fig.tight_layout()
+    fig.savefig(RESULTS / "training_curves.png", dpi=200)
+    plt.close(fig)
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
@@ -143,6 +172,7 @@ if __name__ == "__main__":
 
     RESULTS.mkdir(exist_ok=True)
     plot_parameter_comparisons()
+    plot_training_curves()
 
     if args.run_test:
         predictions = run_test()
