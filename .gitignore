@@ -21,3 +21,5 @@ kaggle.json
 
 # Final model is small (~1MB) and needed by the notebook, so it is tracked
 !models/final.pt
+
+.idea/
